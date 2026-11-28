@@ -1,0 +1,35 @@
+name: Build JavaForUWP Xbox One
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Download libraries and assets
+        shell: pwsh
+        run: |
+          .\scripts\download-libs.ps1
+          .\scripts\download-assets.ps1
+          java -jar .\staging\cache\tools\fabric-installer.jar client -dir .\staging\cache\gameDir -mcversion 1.21.11 -loader 0.19.2 -launcher win32 -noprofile
+
+      - name: Build UWP package
+        shell: pwsh
+        run: .\build.ps1
+
+      - name: Upload built .appx artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: JavaForUWP-XboxOne
+          path: output/*.appx
+          
